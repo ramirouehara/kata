@@ -76,6 +76,7 @@ Se corren desde la raíz, con Node 24. El repositorio usa npm workspaces (`serve
 | `npm run dev` | Levanta Express en `http://localhost:3000` y Vite en `http://localhost:5173`; Vite redirige `/api` a Express |
 | `npm test` | Corre todos los tests con Vitest |
 | `npm run build` | Genera el cliente de Prisma y compila React en `client/dist` |
+| `npm run seed --workspace server` | Carga los datos de demostración en la base del `.env`; se puede correr varias veces. Necesita `SEED_CONTRASENA` |
 
 Para que `/api/health` encuentre la base en desarrollo, el `.env` de la raíz necesita `DATABASE_URL` (los valores están en Vercel, en las variables de entorno del proyecto). La política de CORS del bucket de R2 está en `docs/r2-cors.json`.
 
