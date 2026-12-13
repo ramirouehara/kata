@@ -22,6 +22,21 @@ describe('GET /api/health', () => {
     expect(response.body).toEqual({ status: 'ok', database: 'ok' });
   });
 
+  it('responde 503 cuando la base de datos tarda más de 5 segundos', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    vi.mocked(verificarBaseDeDatos).mockReturnValue(new Promise(() => {}));
+
+    const pedido = request(app).get('/api/health').then((response) => response);
+    // Se adelanta el reloj recién cuando el pedido llegó al router y empezó a esperar.
+    await vi.waitFor(() => expect(verificarBaseDeDatos).toHaveBeenCalled());
+    await vi.advanceTimersByTimeAsync(5000);
+    const response = await pedido;
+    vi.useRealTimers();
+
+    expect(response.status).toBe(503);
+    expect(response.body).toEqual({ status: 'error', database: 'error' });
+  });
+
   it('responde 503 cuando la base de datos no responde', async () => {
     vi.mocked(verificarBaseDeDatos).mockRejectedValue(new Error('sin conexión'));
 
