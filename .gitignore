@@ -21,3 +21,6 @@ coverage/
 
 # Registro local de skills de los agentes de IA
 .atl/
+
+# Cliente de Prisma generado (se crea con `prisma generate`)
+server/src/generated/

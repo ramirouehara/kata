@@ -1,0 +1,14 @@
+// Esquema de la base de datos de Kata.
+// Las tablas del dominio se agregan en la HT03. La conexión se configura en prisma.config.js.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  // El cliente generado es TypeScript; Node 24 lo ejecuta directamente si los imports llevan .ts.
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
