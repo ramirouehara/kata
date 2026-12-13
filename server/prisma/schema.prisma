@@ -70,6 +70,8 @@ model Usuario {
   aprobaciones          Aprobacion[]
   correccionesEscritas  Correccion[]         @relation("CorreccionAutor")
   correccionesResueltas Correccion[]         @relation("CorreccionResueltaPor")
+
+  @@index([clienteId])
 }
 
 model CuentaRed {
@@ -89,6 +91,8 @@ model CuentaRed {
   cliente   Cliente @relation(fields: [clienteId], references: [id])
 
   publicaciones Publicacion[]
+
+  @@index([clienteId])
 }
 
 // ---------------------------------------------------------------------------
@@ -106,6 +110,8 @@ model Proyecto {
 
   asignaciones AsignacionProyecto[]
   piezas       Pieza[]
+
+  @@index([clienteId])
 }
 
 // Qué usuario de EQUIPO trabaja en qué proyecto. Con fechas, porque el equipo cambia.
@@ -118,6 +124,9 @@ model AsignacionProyecto {
   usuario    Usuario  @relation(fields: [usuarioId], references: [id])
   proyectoId String
   proyecto   Proyecto @relation(fields: [proyectoId], references: [id])
+
+  @@index([usuarioId])
+  @@index([proyectoId])
 }
 
 // El tipo de pieza se calcula a partir de la v1 (regla 6); no tiene columna.
@@ -136,6 +145,8 @@ model Pieza {
   // Se marca a mano (regla 7): en un árbol no hay una sola "última versión".
   versionVigenteId String?  @unique
   versionVigente   Version? @relation("VersionVigente", fields: [versionVigenteId], references: [id])
+
+  @@index([proyectoId])
 }
 
 // Las versiones forman un árbol: versionPadre apunta a la versión de la que sale.
@@ -173,6 +184,9 @@ model Version {
   aprobaciones  Aprobacion[]
   correcciones  Correccion[]
   publicaciones Publicacion[] @relation("VersionPublicada")
+
+  @@index([piezaId])
+  @@index([versionPadreId])
 }
 
 // La aprobación vigente de una pieza es la que no tiene fechaReemplazo (regla 2).
@@ -187,6 +201,8 @@ model Aprobacion {
   version   Version @relation(fields: [versionId], references: [id])
   usuarioId String
   usuario   Usuario @relation(fields: [usuarioId], references: [id])
+
+  @@index([versionId])
 }
 
 // Marca sobre un rango de una versión. El estado (PENDIENTE o RESUELTA) se calcula
@@ -209,6 +225,8 @@ model Correccion {
   autor         Usuario  @relation("CorreccionAutor", fields: [autorId], references: [id])
   resueltaPorId String?
   resueltaPor   Usuario? @relation("CorreccionResueltaPor", fields: [resueltaPorId], references: [id])
+
+  @@index([versionId])
 }
 
 // ---------------------------------------------------------------------------
@@ -245,4 +263,7 @@ model Publicacion {
 
   versionPublicadaId String?
   versionPublicada   Version? @relation("VersionPublicada", fields: [versionPublicadaId], references: [id])
+
+  @@index([piezaId])
+  @@index([cuentaId])
 }
