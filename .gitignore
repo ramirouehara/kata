@@ -1,0 +1,23 @@
+# Secretos: nunca se suben. Solo se versiona la plantilla .env.example
+.env
+.env.*
+!.env.example
+
+# Dependencias
+node_modules/
+
+# Archivos generados
+dist/
+coverage/
+.vercel/
+
+# Sistema operativo y editores
+.DS_Store
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Registro local de skills de los agentes de IA
+.atl/
