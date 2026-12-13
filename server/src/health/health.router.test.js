@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import request from 'supertest';
 import { app } from '../app.js';
 import { verificarBaseDeDatos } from './health.service.js';
@@ -11,6 +11,11 @@ vi.mock('./health.service.js', () => ({
 describe('GET /api/health', () => {
   beforeEach(() => {
     vi.mocked(verificarBaseDeDatos).mockReset();
+  });
+
+  // Vuelve al reloj real aunque un test falle a mitad de camino.
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('responde 200 cuando la base de datos responde', async () => {
@@ -31,7 +36,6 @@ describe('GET /api/health', () => {
     await vi.waitFor(() => expect(verificarBaseDeDatos).toHaveBeenCalled());
     await vi.advanceTimersByTimeAsync(5000);
     const response = await pedido;
-    vi.useRealTimers();
 
     expect(response.status).toBe(503);
     expect(response.body).toEqual({ status: 'error', database: 'error' });
