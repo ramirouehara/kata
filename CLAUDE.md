@@ -68,14 +68,16 @@ Límites que condicionan el diseño:
 
 ## Comandos
 
-Se definen en la historia técnica del esqueleto y se completan aquí. Se espera, desde la raíz:
+Se corren desde la raíz, con Node 24. El repositorio usa npm workspaces (`server` y `client`).
 
 | Comando | Qué hace |
 |---|---|
-| `npm install` | Instala las dependencias de `client/` y `server/` |
-| `npm run dev` | Levanta Vite y Express en modo desarrollo |
-| `npm test` | Corre todos los tests |
-| `npm run build` | Genera el cliente de Prisma y compila React |
+| `npm install` | Instala las dependencias de `client/` y `server/` y genera el cliente de Prisma |
+| `npm run dev` | Levanta Express en `http://localhost:3000` y Vite en `http://localhost:5173`; Vite redirige `/api` a Express |
+| `npm test` | Corre todos los tests con Vitest |
+| `npm run build` | Genera el cliente de Prisma y compila React en `client/dist` |
+
+Para que `/api/health` encuentre la base en desarrollo, el `.env` de la raíz necesita `DATABASE_URL` (los valores están en Vercel, en las variables de entorno del proyecto). La política de CORS del bucket de R2 está en `docs/r2-cors.json`.
 
 ## Convenciones
 
