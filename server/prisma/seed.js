@@ -73,10 +73,14 @@ async function sembrar() {
     throw new Error('El seed no se corre en producción.');
   }
 
-  // La contraseña de demostración no se sube al repositorio: se lee del .env.
+  // La contraseña de demostración no se sube al repositorio: en desarrollo se lee del .env
+  // y en los previews, de las variables de entorno de Vercel.
   const contrasena = process.env.SEED_CONTRASENA;
   if (!contrasena) {
-    throw new Error('Falta SEED_CONTRASENA en el .env: es la contraseña de los usuarios de demostración.');
+    throw new Error(
+      'Falta SEED_CONTRASENA, la contraseña de los usuarios de demostración. ' +
+        'En desarrollo va en el .env; en los previews, en las variables de entorno de Vercel (entorno Preview).',
+    );
   }
 
   // Si la base tiene usuarios que el seed no creó, tiene datos reales: no se toca.
