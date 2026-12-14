@@ -17,3 +17,28 @@ export function buscarUsuarioActivo(idUsuario) {
     select: DATOS_DE_SESION,
   });
 }
+
+// Para el login: además de los datos de sesión trae el hash y la fecha de baja,
+// que el router necesita para decidir si deja entrar.
+export function buscarUsuarioPorEmail(email) {
+  return prisma.usuario.findUnique({
+    where: { email },
+    select: { ...DATOS_DE_SESION, contrasenaHash: true, fechaBaja: true },
+  });
+}
+
+export async function buscarHashDeContrasena(idUsuario) {
+  const usuario = await prisma.usuario.findUnique({
+    where: { id: idUsuario },
+    select: { contrasenaHash: true },
+  });
+  return usuario?.contrasenaHash ?? null;
+}
+
+// Guarda la contraseña nueva y deja de pedir el cambio.
+export async function guardarContrasenaDefinitiva(idUsuario, contrasenaHash) {
+  await prisma.usuario.update({
+    where: { id: idUsuario },
+    data: { contrasenaHash, debeCambiarContrasena: false },
+  });
+}

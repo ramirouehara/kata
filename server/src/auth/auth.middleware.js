@@ -17,6 +17,15 @@ export async function requiereSesion(req, res, next) {
   next();
 }
 
+// Va después de requiereSesion, en el resto de /api: con la contraseña provisoria
+// solo se puede usar /api/auth (ver quién soy, cambiarla o salir).
+export function requiereContrasenaDefinitiva(req, res, next) {
+  if (req.usuario.debeCambiarContrasena) {
+    return res.status(403).json({ error: 'Debe cambiar la contraseña provisoria' });
+  }
+  next();
+}
+
 // Va después de requiereSesion: responde 403 si el rol no puede hacer la acción (regla 1).
 export function requierePermiso(accion) {
   return (req, res, next) => {
