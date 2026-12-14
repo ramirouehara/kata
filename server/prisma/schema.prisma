@@ -1,5 +1,10 @@
 // Esquema de la base de datos de Kata.
-// Las tablas del dominio se agregan en la HT03. La conexión se configura en prisma.config.js.
+// Sigue docs/modelo-de-dominio.md. La conexión se configura en prisma.config.js.
+//
+// Convenciones:
+// - Las fechas se guardan como timestamptz: PostgreSQL las normaliza a UTC.
+// - Nada se borra: las bajas son lógicas, con fechaBaja.
+// - Los datos calculados (sección 3 del modelo) no tienen columna.
 
 generator client {
   provider            = "prisma-client"
@@ -11,4 +16,254 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Clientes y acceso
+// ---------------------------------------------------------------------------
+
+enum Servicio {
+  FOUNDERS
+  FILMMAKING
+}
+
+enum Rol {
+  ADMINISTRADOR
+  EQUIPO
+  CLIENTE
+}
+
+enum Red {
+  YOUTUBE
+  INSTAGRAM
+  TIKTOK
+  X
+}
+
+model Cliente {
+  id        String    @id @default(uuid())
+  nombre    String
+  servicio  Servicio
+  fechaAlta DateTime  @default(now()) @db.Timestamptz(3)
+  fechaBaja DateTime? @db.Timestamptz(3)
+
+  usuarios  Usuario[]
+  cuentas   CuentaRed[]
+  proyectos Proyecto[]
+}
+
+model Usuario {
+  id             String    @id @default(uuid())
+  nombre         String
+  email          String    @unique
+  // Solo se guarda el hash; la contraseña nunca llega a la base.
+  contrasenaHash String
+  rol            Rol
+  fechaBaja      DateTime? @db.Timestamptz(3)
+
+  // Solo los usuarios con rol CLIENTE pertenecen a un cliente.
+  clienteId String?
+  cliente   Cliente? @relation(fields: [clienteId], references: [id])
+
+  asignaciones          AsignacionProyecto[]
+  versionesSubidas      Version[]            @relation("VersionSubidaPor")
+  aprobaciones          Aprobacion[]
+  correccionesEscritas  Correccion[]         @relation("CorreccionAutor")
+  correccionesResueltas Correccion[]         @relation("CorreccionResueltaPor")
+
+  @@index([clienteId])
+}
+
+model CuentaRed {
+  id               String    @id @default(uuid())
+  red              Red
+  // Por ejemplo, "@founder".
+  nombre           String
+  // Cuenta secundaria del mismo cliente que publica variantes.
+  esEspejo         Boolean   @default(false)
+  // Permite videos más largos que el límite común de la red (X Premium, YouTube verificado).
+  duracionAmpliada Boolean   @default(false)
+  // Identificador en el servicio de publicación; vacío en el MVP.
+  idEnServicio     String?
+  fechaBaja        DateTime? @db.Timestamptz(3)
+
+  clienteId String
+  cliente   Cliente @relation(fields: [clienteId], references: [id])
+
+  publicaciones Publicacion[]
+
+  @@index([clienteId])
+}
+
+// ---------------------------------------------------------------------------
+// Producción
+// ---------------------------------------------------------------------------
+
+model Proyecto {
+  id        String    @id @default(uuid())
+  nombre    String
+  fechaAlta DateTime  @default(now()) @db.Timestamptz(3)
+  fechaBaja DateTime? @db.Timestamptz(3)
+
+  clienteId String
+  cliente   Cliente @relation(fields: [clienteId], references: [id])
+
+  asignaciones AsignacionProyecto[]
+  piezas       Pieza[]
+
+  @@index([clienteId])
+}
+
+// Qué usuario de EQUIPO trabaja en qué proyecto. Con fechas, porque el equipo cambia.
+model AsignacionProyecto {
+  id        String    @id @default(uuid())
+  fechaAlta DateTime  @default(now()) @db.Timestamptz(3)
+  fechaBaja DateTime? @db.Timestamptz(3)
+
+  usuarioId  String
+  usuario    Usuario  @relation(fields: [usuarioId], references: [id])
+  proyectoId String
+  proyecto   Proyecto @relation(fields: [proyectoId], references: [id])
+
+  @@index([usuarioId])
+  @@index([proyectoId])
+}
+
+// El tipo de pieza se calcula a partir de la v1 (regla 6); no tiene columna.
+model Pieza {
+  id        String    @id @default(uuid())
+  titulo    String
+  fechaAlta DateTime  @default(now()) @db.Timestamptz(3)
+  fechaBaja DateTime? @db.Timestamptz(3)
+
+  proyectoId String
+  proyecto   Proyecto @relation(fields: [proyectoId], references: [id])
+
+  versiones     Version[]     @relation("PiezaVersiones")
+  publicaciones Publicacion[]
+
+  // Se marca a mano (regla 7): en un árbol no hay una sola "última versión".
+  versionVigenteId String?  @unique
+  versionVigente   Version? @relation("VersionVigente", fields: [versionVigenteId], references: [id])
+
+  @@index([proyectoId])
+}
+
+// Las versiones forman un árbol: versionPadre apunta a la versión de la que sale.
+// La etiqueta (v1, v3.1...) se calcula a partir del árbol (regla 5); no tiene columna.
+model Version {
+  id             String   @id @default(uuid())
+  // Opcional, lo pone quien sube la versión.
+  nombre         String?
+  // Claves de los archivos en R2.
+  claveArchivo   String
+  claveMiniatura String
+  nombreArchivo  String
+  // BigInt: un video largo pesa varios GB y no entra en un Int (máximo ~2,1 GB).
+  tamanoBytes    BigInt
+  anchoPx        Int
+  altoPx         Int
+  // Milisegundos enteros: 12 horas son 43.200.000 ms, lejos del máximo de Int.
+  duracionMs     Int
+  fechaSubida    DateTime @default(now()) @db.Timestamptz(3)
+
+  piezaId String
+  pieza   Pieza  @relation("PiezaVersiones", fields: [piezaId], references: [id])
+
+  // La v1 no tiene padre.
+  versionPadreId String?
+  versionPadre   Version?  @relation("ArbolVersiones", fields: [versionPadreId], references: [id])
+  versionesHijas Version[] @relation("ArbolVersiones")
+
+  subidaPorId String
+  subidaPor   Usuario @relation("VersionSubidaPor", fields: [subidaPorId], references: [id])
+
+  // Lado inverso de Pieza.versionVigente.
+  vigenteEn Pieza? @relation("VersionVigente")
+
+  aprobaciones  Aprobacion[]
+  correcciones  Correccion[]
+  publicaciones Publicacion[] @relation("VersionPublicada")
+
+  @@index([piezaId])
+  @@index([versionPadreId])
+}
+
+// La aprobación vigente de una pieza es la que no tiene fechaReemplazo (regla 2).
+model Aprobacion {
+  id                     String    @id @default(uuid())
+  fecha                  DateTime  @default(now()) @db.Timestamptz(3)
+  // Cuántas correcciones había sin resolver al aprobar (regla 3).
+  correccionesPendientes Int
+  fechaReemplazo         DateTime? @db.Timestamptz(3)
+
+  versionId String
+  version   Version @relation(fields: [versionId], references: [id])
+  usuarioId String
+  usuario   Usuario @relation(fields: [usuarioId], references: [id])
+
+  @@index([versionId])
+}
+
+// Marca sobre un rango de una versión. El estado (PENDIENTE o RESUELTA) se calcula
+// a partir de fechaResolucion; no tiene columna.
+model Correccion {
+  id              String    @id @default(uuid())
+  // Milisegundos enteros, 0 <= inicio <= fin <= duracionMs (regla 10).
+  tiempoInicioMs  Int
+  tiempoFinMs     Int
+  texto           String
+  // Un solo dibujo opcional: trazos con coordenadas relativas al cuadro (0 a 1).
+  dibujo          Json?
+  fechaAlta       DateTime  @default(now()) @db.Timestamptz(3)
+  fechaResolucion DateTime? @db.Timestamptz(3)
+
+  versionId String
+  version   Version @relation(fields: [versionId], references: [id])
+
+  autorId       String
+  autor         Usuario  @relation("CorreccionAutor", fields: [autorId], references: [id])
+  resueltaPorId String?
+  resueltaPor   Usuario? @relation("CorreccionResueltaPor", fields: [resueltaPorId], references: [id])
+
+  @@index([versionId])
+}
+
+// ---------------------------------------------------------------------------
+// Publicación
+// ---------------------------------------------------------------------------
+
+// Solo Instagram deja elegir el formato. En YouTube se calcula a partir de la
+// versión aprobada, y TikTok y X tienen uno solo (regla 9).
+enum FormatoInstagram {
+  REEL_FEED_Y_REELS
+  REEL_SOLO_REELS
+}
+
+// El estado (PROGRAMADA, POR_PUBLICAR, PUBLICADA...) se calcula; no tiene columna.
+model Publicacion {
+  id               String            @id @default(uuid())
+  fechaHora        DateTime          @db.Timestamptz(3)
+  // Vacío en las redes que no son Instagram.
+  formato          FormatoInstagram?
+  // Texto que acompaña al video.
+  texto            String?
+  // Se llenan cuando sale y quedan como historia.
+  fechaPublicacion DateTime?         @db.Timestamptz(3)
+  // Los devuelve el servicio de publicación; vacíos en el MVP.
+  idEnServicio     String?
+  errorServicio    String?
+  // Cancelada.
+  fechaBaja        DateTime?         @db.Timestamptz(3)
+
+  piezaId  String
+  pieza    Pieza     @relation(fields: [piezaId], references: [id])
+  cuentaId String
+  cuenta   CuentaRed @relation(fields: [cuentaId], references: [id])
+
+  versionPublicadaId String?
+  versionPublicada   Version? @relation("VersionPublicada", fields: [versionPublicadaId], references: [id])
+
+  @@index([piezaId])
+  @@index([cuentaId])
 }

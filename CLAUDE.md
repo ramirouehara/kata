@@ -54,7 +54,7 @@ Cuando diga **"seguimos con la HU03"**:
 | Videos | Cloudflare R2. El navegador sube y descarga directo con URLs firmadas que genera la API; los videos nunca pasan por Express |
 | Publicación en redes | Por etapas, detrás de un adaptador: manual en el MVP (la app avisa y el equipo la marca como publicada); después, YouTube con su API; con el primer cliente que pague, Metricool |
 | Tests | Vitest + Supertest |
-| Despliegue | Vercel Pro: Express corre como función y sirve la API en `/api`; React se sirve como sitio estático. Las publicaciones programadas se disparan con Vercel Cron Jobs |
+| Despliegue | Vercel Pro: Express corre como función y sirve la API en `/api`; React se sirve como sitio estático. Antes de compilar, el build aplica las migraciones pendientes (`prisma migrate deploy`) en la rama de Neon de ese despliegue. Las publicaciones programadas se disparan con Vercel Cron Jobs |
 
 Límites que condicionan el diseño:
 - Cada pedido a una función de Vercel acepta como máximo 4,5 MB: por eso los videos van directo a R2.
@@ -76,6 +76,8 @@ Se corren desde la raíz, con Node 24. El repositorio usa npm workspaces (`serve
 | `npm run dev` | Levanta Express en `http://localhost:3000` y Vite en `http://localhost:5173`; Vite redirige `/api` a Express |
 | `npm test` | Corre todos los tests con Vitest |
 | `npm run build` | Genera el cliente de Prisma y compila React en `client/dist` |
+| `npm run migrate:deploy --workspace server` | Aplica las migraciones pendientes en la base del `.env`, sin resetearla. Vercel lo corre en cada build |
+| `npm run seed --workspace server` | Carga los datos de demostración en la base del `.env`; se puede correr varias veces. Necesita `SEED_CONTRASENA` |
 
 Para que `/api/health` encuentre la base en desarrollo, el `.env` de la raíz necesita `DATABASE_URL` (los valores están en Vercel, en las variables de entorno del proyecto). La política de CORS del bucket de R2 está en `docs/r2-cors.json`.
 

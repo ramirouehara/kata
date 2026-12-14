@@ -10,6 +10,8 @@ export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: {
     path: 'prisma/migrations',
+    // Datos de demostración: `npm run seed --workspace server` (HT03).
+    seed: 'node --env-file-if-exists=../.env prisma/seed.js',
   },
   datasource: {
     // Las migraciones (HT03) necesitan la conexión directa, sin el pooler.
