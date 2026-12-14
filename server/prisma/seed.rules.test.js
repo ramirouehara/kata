@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { usuariosAjenosAlSeed } from './seed.rules.js';
+import { debeCorrerSeedEnBuild, usuariosAjenosAlSeed } from './seed.rules.js';
 
 const IDS_DEL_SEED = ['seed-1', 'seed-2'];
 
@@ -14,5 +14,23 @@ describe('usuariosAjenosAlSeed', () => {
 
   it('devuelve los usuarios que no creó el seed', () => {
     expect(usuariosAjenosAlSeed(['seed-1', 'real-1', 'real-2'], IDS_DEL_SEED)).toEqual(['real-1', 'real-2']);
+  });
+});
+
+describe('debeCorrerSeedEnBuild', () => {
+  it('corre en un preview de Vercel', () => {
+    expect(debeCorrerSeedEnBuild('preview')).toBe(true);
+  });
+
+  it('no corre en producción', () => {
+    expect(debeCorrerSeedEnBuild('production')).toBe(false);
+  });
+
+  it('no corre con vercel dev', () => {
+    expect(debeCorrerSeedEnBuild('development')).toBe(false);
+  });
+
+  it('no corre fuera de Vercel, donde no existe VERCEL_ENV', () => {
+    expect(debeCorrerSeedEnBuild(undefined)).toBe(false);
   });
 });
