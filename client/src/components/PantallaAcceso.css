@@ -1,0 +1,147 @@
+.acceso {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  background: radial-gradient(circle at 50% 30%, var(--kb-profundo), var(--kb-noche) 70%);
+}
+
+/* Carta de color: los ocho tonos del degradado de marca en bandas, como la carta
+   que se filma al empezar una toma para corregir el color después. */
+.acceso__carta {
+  background: linear-gradient(
+    to bottom,
+    var(--kb-bruma) 0 12.5%,
+    var(--kb-salvia) 12.5% 25%,
+    var(--kb-agua) 25% 37.5%,
+    var(--kb-laguna) 37.5% 50%,
+    var(--kb-bosque) 50% 62.5%,
+    var(--kb-profundo) 62.5% 75%,
+    var(--kb-abismo) 75% 87.5%,
+    var(--kb-noche) 87.5% 100%
+  );
+}
+
+.acceso__panel {
+  width: min(100%, 22rem);
+  margin: auto;
+  padding: 2.5rem 1.5rem;
+}
+
+.acceso__isotipo {
+  width: 48px;
+  height: 48px;
+}
+
+.acceso__titulo {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+
+.acceso__bajada {
+  margin: 0 0 2rem;
+  color: var(--kb-texto-suave);
+  line-height: 1.5;
+}
+
+.acceso__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.acceso__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  font-family: var(--fuente-mono);
+  font-size: 0.8125rem;
+  color: var(--kb-texto-suave);
+}
+
+.acceso__campo input {
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--kb-bosque);
+  border-radius: 6px;
+  background: rgba(8, 16, 18, 0.6);
+  color: var(--kb-texto-claro);
+  font: 1rem var(--fuente-texto);
+}
+
+.acceso__campo input:focus-visible {
+  outline: 2px solid var(--kb-bruma);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.acceso__error {
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  border-left: 3px solid var(--kb-humo);
+  background: rgba(244, 243, 238, 0.06);
+  font-size: 0.9375rem;
+}
+
+.acceso__boton {
+  margin-top: 0.5rem;
+  padding: 0.8125rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--kb-papel);
+  color: var(--kb-horizonte);
+  font: 500 1rem var(--fuente-titulos);
+  cursor: pointer;
+}
+
+.acceso__boton:hover:not(:disabled) {
+  background: var(--kb-texto-claro);
+}
+
+.acceso__boton:focus-visible {
+  outline: 2px solid var(--kb-bruma);
+  outline-offset: 2px;
+}
+
+.acceso__secundario {
+  align-self: center;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--kb-texto-suave);
+  font: 0.9375rem var(--fuente-texto);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.acceso__secundario:focus-visible {
+  outline: 2px solid var(--kb-bruma);
+  outline-offset: 2px;
+}
+
+.acceso__boton:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* En pantallas angostas la carta pasa arriba, como una franja horizontal. */
+@media (max-width: 600px) {
+  .acceso {
+    grid-template-columns: 1fr;
+    grid-template-rows: 10px 1fr;
+  }
+
+  .acceso__carta {
+    background-image: linear-gradient(
+      to right,
+      var(--kb-bruma) 0 12.5%,
+      var(--kb-salvia) 12.5% 25%,
+      var(--kb-agua) 25% 37.5%,
+      var(--kb-laguna) 37.5% 50%,
+      var(--kb-bosque) 50% 62.5%,
+      var(--kb-profundo) 62.5% 75%,
+      var(--kb-abismo) 75% 87.5%,
+      var(--kb-noche) 87.5% 100%
+    );
+  }
+}
