@@ -71,6 +71,10 @@ authRouter.patch('/contrasena', requiereSesion, async (req, res) => {
   if (!(await verificarContrasena(contrasenaActual, hashActual))) {
     return res.status(400).json({ error: 'La contraseña actual no es correcta' });
   }
+  // Si se queda con la provisoria, la sigue conociendo el administrador que la entregó.
+  if (contrasenaNueva === contrasenaActual) {
+    return res.status(400).json({ error: 'La contraseña nueva debe ser distinta de la actual' });
+  }
 
   await guardarContrasenaDefinitiva(req.usuario.id, await hashearContrasena(contrasenaNueva));
   res.status(204).end();
