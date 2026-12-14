@@ -56,6 +56,10 @@ const USUARIOS = [
   [IDS.usuarioProductora, 'Contacto Productora', 'productora@kata.test', 'CLIENTE', IDS.clienteProductora],
 ];
 
+// La asistente entra con la contraseña provisoria, para probar el cambio obligatorio (HU01).
+// Los demás ya la cambiaron. Correr el seed otra vez la vuelve provisoria.
+const CON_CONTRASENA_PROVISORIA = [IDS.usuarioAsistente];
+
 // Fechas fijas en UTC, para que el seed dé siempre el mismo resultado.
 const fecha = (dia, hora = 13) => new Date(Date.UTC(2026, 11, dia, hora, 0, 0));
 
@@ -105,7 +109,8 @@ async function sembrar() {
   for (const [idUsuario, nombre, email, rol, clienteId] of USUARIOS) {
     // Un hash por usuario: cada uno con su propia sal, aunque la contraseña sea la misma.
     const contrasenaHash = await hashearContrasena(contrasena);
-    await guardar('usuario', idUsuario, { nombre, email, contrasenaHash, rol, clienteId });
+    const debeCambiarContrasena = CON_CONTRASENA_PROVISORIA.includes(idUsuario);
+    await guardar('usuario', idUsuario, { nombre, email, contrasenaHash, debeCambiarContrasena, rol, clienteId });
   }
 
   // Cuentas de redes
