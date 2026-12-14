@@ -23,7 +23,9 @@ export function leerSesion(valor, secreto, ahoraMs) {
   const [idUsuario, expira, firma] = partes;
 
   if (!firmasIguales(firma, firmar(`${idUsuario}.${expira}`, secreto))) return null;
-  if (!(Number(expira) > ahoraMs)) return null;
+  // Number.isFinite descarta "Infinity" y "NaN": una sesión sin vencimiento real no vale.
+  const expiraMs = Number(expira);
+  if (!Number.isFinite(expiraMs) || expiraMs <= ahoraMs) return null;
   return idUsuario;
 }
 

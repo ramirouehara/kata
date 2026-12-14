@@ -39,6 +39,12 @@ describe('sesión firmada', () => {
     expect(leerSesion(alterada, SECRETO, AHORA + DURACION_SESION_MS)).toBeNull();
   });
 
+  it('rechaza una sesión que no vence nunca', () => {
+    const valor = crearSesion(ID, SECRETO, Infinity);
+
+    expect(leerSesion(valor, SECRETO, AHORA)).toBeNull();
+  });
+
   it('rechaza una sesión firmada con otro secreto', () => {
     const valor = crearSesion(ID, OTRO_SECRETO, AHORA);
 
