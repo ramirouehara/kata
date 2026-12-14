@@ -53,13 +53,16 @@ model Cliente {
 }
 
 model Usuario {
-  id             String    @id @default(uuid())
-  nombre         String
-  email          String    @unique
+  id                    String    @id @default(uuid())
+  nombre                String
+  email                 String    @unique
   // Solo se guarda el hash; la contraseña nunca llega a la base.
-  contrasenaHash String
-  rol            Rol
-  fechaBaja      DateTime? @db.Timestamptz(3)
+  contrasenaHash        String
+  // La contraseña que da el administrador es provisoria: hay que cambiarla al entrar.
+  // Por defecto es true para que un usuario nuevo nunca se quede con la provisoria.
+  debeCambiarContrasena Boolean   @default(true)
+  rol                   Rol
+  fechaBaja             DateTime? @db.Timestamptz(3)
 
   // Solo los usuarios con rol CLIENTE pertenecen a un cliente.
   clienteId String?

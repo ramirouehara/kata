@@ -1,41 +1,53 @@
-import { useEffect, useState } from 'react';
-import './App.css';
-
-const MENSAJES = {
-  consultando: 'Consultando la API…',
-  conectada: 'API conectada',
-  error: 'La API no responde',
-};
-
-const ESPERA_MAXIMA_MS = 5000;
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { Layout } from './components/Layout.jsx';
+import { RUTA_CAMBIAR_CONTRASENA, RutaProtegida } from './components/RutaProtegida.jsx';
+import { SesionProvider, useSesion } from './components/Sesion.jsx';
+import { CambiarContrasena } from './pages/CambiarContrasena.jsx';
+import { Login } from './pages/Login.jsx';
+import { SeccionVacia } from './pages/SeccionVacia.jsx';
+import { seccionesDelRol } from './secciones.js';
 
 export function App() {
-  const [estadoApi, setEstadoApi] = useState('consultando');
+  return (
+    <SesionProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route
+            path={RUTA_CAMBIAR_CONTRASENA}
+            element={
+              <RutaProtegida>
+                <CambiarContrasena />
+              </RutaProtegida>
+            }
+          />
+          <Route
+            path="/*"
+            element={
+              <RutaProtegida>
+                <SeccionesDelUsuario />
+              </RutaProtegida>
+            }
+          />
+        </Routes>
+      </BrowserRouter>
+    </SesionProvider>
+  );
+}
 
-  useEffect(() => {
-    // Cancela el pedido si el componente se desmonta antes de que llegue la respuesta.
-    const controller = new AbortController();
-    // Corta el pedido si la API tarda demasiado, para no quedar consultando para siempre.
-    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(ESPERA_MAXIMA_MS)]);
-
-    fetch('/api/health', { signal })
-      .then((response) => setEstadoApi(response.ok ? 'conectada' : 'error'))
-      .catch(() => {
-        // Si se canceló por el desmontaje, el componente ya no existe: no hay nada que actualizar.
-        if (!controller.signal.aborted) setEstadoApi('error');
-      });
-
-    return () => controller.abort();
-  }, []);
+// Solo existen las rutas de las secciones de su rol: cualquier otra lo lleva a su inicio.
+function SeccionesDelUsuario() {
+  const { usuario } = useSesion();
+  const secciones = seccionesDelRol(usuario.rol);
 
   return (
-    <main className="inicio">
-      <img className="inicio__isotipo" src="/isotipo.svg" alt="" />
-      <h1 className="inicio__titulo">Kata</h1>
-      <p className="inicio__bajada">Producción de video entre el equipo y sus clientes.</p>
-      <p className={`inicio__estado inicio__estado--${estadoApi}`}>
-        <code>/api/health</code> · {MENSAJES[estadoApi]}
-      </p>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        {secciones.map((seccion) => (
+          <Route key={seccion.ruta} path={seccion.ruta} element={<SeccionVacia seccion={seccion} />} />
+        ))}
+        <Route path="*" element={<Navigate to={secciones[0].ruta} replace />} />
+      </Route>
+    </Routes>
   );
 }
