@@ -1,0 +1,175 @@
+.layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 15rem 1fr;
+}
+
+.layout__lateral {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 1.5rem 1rem 1.5rem 1.25rem;
+  /* La misma carta de color del login, como un filo a la izquierda del menú. */
+  border-left: 4px solid var(--kb-bosque);
+  border-image: linear-gradient(to bottom, var(--kb-bruma), var(--kb-bosque), var(--kb-noche)) 1;
+  background: var(--kb-abismo);
+}
+
+.layout__marca {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--kb-texto-claro);
+  font: 700 1.25rem var(--fuente-titulos);
+  text-decoration: none;
+}
+
+.layout__marca img {
+  width: 28px;
+  height: 28px;
+}
+
+.layout__menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.layout__enlace {
+  padding: 0.625rem 0.75rem;
+  border-radius: 6px;
+  color: var(--kb-texto-suave);
+  font: 500 0.9375rem var(--fuente-titulos);
+  text-decoration: none;
+}
+
+.layout__enlace:hover {
+  color: var(--kb-texto-claro);
+  background: rgba(244, 243, 238, 0.05);
+}
+
+.layout__enlace--activo {
+  color: var(--kb-texto-claro);
+  background: rgba(111, 163, 147, 0.16);
+  box-shadow: inset 3px 0 0 var(--kb-bruma);
+}
+
+.layout__usuario {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(244, 243, 238, 0.1);
+}
+
+.layout__nombre {
+  margin: 0;
+  font-weight: 500;
+}
+
+.layout__rol {
+  margin: 0 0 0.5rem;
+  color: var(--kb-texto-suave);
+  font: 0.8125rem var(--fuente-mono);
+}
+
+.layout__accion {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--kb-texto-suave);
+  font: 0.875rem var(--fuente-texto);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.layout__accion:hover {
+  color: var(--kb-texto-claro);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.layout__enlace:focus-visible,
+.layout__marca:focus-visible,
+.layout__accion:focus-visible {
+  outline: 2px solid var(--kb-bruma);
+  outline-offset: 2px;
+}
+
+.layout__error {
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+}
+
+.layout__contenido {
+  padding: 2.5rem clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.seccion__titulo {
+  margin: 0 0 0.75rem;
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+
+.seccion__vacia {
+  max-width: 32rem;
+  margin: 0;
+  color: var(--kb-texto-suave);
+  line-height: 1.5;
+}
+
+/* En pantallas angostas el menú pasa arriba y se desplaza de costado. */
+@media (max-width: 720px) {
+  /* minmax(0, 1fr): la columna no se estira para que entre el menú entero.
+     auto 1fr: el encabezado mide lo justo y el resto de la altura es del contenido. */
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .layout__lateral {
+    position: static;
+    min-width: 0;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    padding: 0.75rem 1rem;
+    border-left: 0;
+    border-top: 4px solid var(--kb-bosque);
+    border-image: linear-gradient(to right, var(--kb-bruma), var(--kb-bosque), var(--kb-noche)) 1;
+  }
+
+  /* El menú ocupa su propia fila y se desliza de costado si no entra. */
+  .layout__menu {
+    order: 3;
+    flex: 1 0 100%;
+    min-width: 0;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .layout__enlace {
+    white-space: nowrap;
+  }
+
+  .layout__usuario {
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .layout__nombre,
+  .layout__rol {
+    display: none;
+  }
+}
