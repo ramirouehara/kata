@@ -6,3 +6,9 @@ export function usuariosAjenosAlSeed(idsEnBase, idsDelSeed) {
   const delSeed = new Set(idsDelSeed);
   return idsEnBase.filter((idUsuario) => !delSeed.has(idUsuario));
 }
+
+// Decide si el build de Vercel debe cargar los datos de demostración.
+// Solo en los previews: producción tiene datos reales y en desarrollo el seed se corre a mano.
+export function debeCorrerSeedEnBuild(vercelEnv) {
+  return vercelEnv === 'preview';
+}
