@@ -1,41 +1,54 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router';
+import { RutaProtegida } from './components/RutaProtegida.jsx';
+import { SesionProvider, useSesion } from './components/Sesion.jsx';
+import { Login } from './pages/Login.jsx';
 import './App.css';
 
-const MENSAJES = {
-  consultando: 'Consultando la API…',
-  conectada: 'API conectada',
-  error: 'La API no responde',
-};
-
-const ESPERA_MAXIMA_MS = 5000;
-
 export function App() {
-  const [estadoApi, setEstadoApi] = useState('consultando');
+  return (
+    <SesionProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route
+            path="*"
+            element={
+              <RutaProtegida>
+                <Bienvenida />
+              </RutaProtegida>
+            }
+          />
+        </Routes>
+      </BrowserRouter>
+    </SesionProvider>
+  );
+}
 
-  useEffect(() => {
-    // Cancela el pedido si el componente se desmonta antes de que llegue la respuesta.
-    const controller = new AbortController();
-    // Corta el pedido si la API tarda demasiado, para no quedar consultando para siempre.
-    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(ESPERA_MAXIMA_MS)]);
+// Pantalla provisoria hasta que esté el menú según el rol.
+function Bienvenida() {
+  const { usuario, salir } = useSesion();
+  const [error, setError] = useState('');
 
-    fetch('/api/health', { signal })
-      .then((response) => setEstadoApi(response.ok ? 'conectada' : 'error'))
-      .catch(() => {
-        // Si se canceló por el desmontaje, el componente ya no existe: no hay nada que actualizar.
-        if (!controller.signal.aborted) setEstadoApi('error');
-      });
-
-    return () => controller.abort();
-  }, []);
+  async function cerrarSesion() {
+    try {
+      await salir();
+    } catch (errorApi) {
+      setError(errorApi.message);
+    }
+  }
 
   return (
     <main className="inicio">
       <img className="inicio__isotipo" src="/isotipo.svg" alt="" />
-      <h1 className="inicio__titulo">Kata</h1>
-      <p className="inicio__bajada">Producción de video entre el equipo y sus clientes.</p>
-      <p className={`inicio__estado inicio__estado--${estadoApi}`}>
-        <code>/api/health</code> · {MENSAJES[estadoApi]}
+      <h1 className="inicio__titulo">Hola, {usuario.nombre}</h1>
+      <p className="inicio__bajada">
+        Entró como <code>{usuario.rol}</code>.
       </p>
+      <button className="inicio__salir" type="button" onClick={cerrarSesion}>
+        Salir
+      </button>
+      {error && <p role="alert">{error}</p>}
     </main>
   );
 }
