@@ -22,6 +22,7 @@
 | HT01 | Repositorio, tablero y CLAUDE.md | 1 | 1000 Must | MVP | — |
 | HT02 | Esqueleto desplegado de punta a punta | 3 | 990 Must | MVP | HT01 |
 | HT03 | Esquema de base de datos y datos de prueba | 2 | 980 Must | MVP | HT02 |
+| HT05 | Datos de demostración en los previews | 1 | 960 Must | MVP | HT03 |
 | HU01 | Iniciar sesión según el rol | 3 | 950 Must | MVP | HT03 |
 | HU02 | Gestionar clientes | 1 | 920 Must | MVP | HU01 |
 | HU03 | Gestionar usuarios | 2 | 900 Must | MVP | HU02 |
@@ -103,6 +104,23 @@ Pasar el modelo de dominio a `schema.prisma`, crear la primera migración y un *
 Recorrer la app con un administrador, una persona de equipo y un cliente, de punta a punta: crear el cliente, el proyecto y la pieza, subir versiones, corregir, aprobar, crear la publicación y marcarla como publicada. Corregir los errores encontrados en el preview de Vercel.
 
 **Fuera de esta historia**: funcionalidades nuevas; solo se corrigen errores de lo ya hecho.
+
+### HT05 · Datos de demostración en los previews
+**Estimación**: 1 · **Prioridad**: 960 Must · **Depende de**: HT03
+
+Como equipo de desarrollo, quiero que cada preview de Vercel cargue solo los datos de demostración, para poder entrar con los usuarios de demo en cada pull request sin tocar la base a mano.
+
+Cada preview recibe su propia rama de Neon. El build aplicaba las migraciones pero no corría el seed, así que la base quedaba sin usuarios y no se podía iniciar sesión.
+
+**Terminado cuando**
+- En el build de un preview, el log muestra que corrió el seed ("Seed listo.") y se puede entrar con `admin@kata.test`, `editora@kata.test`, `founder@kata.test` y `asistente@kata.test`.
+- En producción y en desarrollo local, el paso nuevo avisa que se omite y no toca la base.
+- Si en un preview falta `SEED_CONTRASENA`, el build falla con un mensaje claro.
+- `CLAUDE.md` explica el paso nuevo y la variable `SEED_CONTRASENA` de Preview.
+
+**TDD**: la decisión de correr o no el seed según `VERCEL_ENV` (solo `preview`), como función pura en `seed.rules.js`.
+
+**Fuera de esta historia**: cargar el seed en producción, cambiar los datos del seed y cambiar la rama de origen de los previews en Neon.
 
 ---
 

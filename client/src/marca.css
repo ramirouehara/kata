@@ -1,0 +1,83 @@
+/* Identidad visual de Kataribe: tipografías y colores de la guía de marca. */
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/SpaceGrotesk-Medium.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/SpaceGrotesk-Bold.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Inter Tight';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/InterTight-Regular.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Inter Tight';
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/InterTight-Medium.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'DM Mono';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/DMMono-Regular.ttf') format('truetype');
+}
+
+:root {
+  /* Identidad */
+  --kb-horizonte: #0B0B0C;
+  --kb-papel: #F2F0EB;
+  --kb-grafito: #5C5C60;
+  --kb-humo: #C9C7C2;
+  /* Degradado verde */
+  --kb-noche: #081012;
+  --kb-abismo: #123247;
+  --kb-profundo: #1B3B4A;
+  --kb-bosque: #2E5F5A;
+  --kb-laguna: #3F7770;
+  --kb-agua: #4F8C84;
+  --kb-salvia: #5E9A88;
+  --kb-bruma: #6FA393;
+  /* Texto sobre verde y oscuro */
+  --kb-texto-claro: #F4F3EE;
+  --kb-texto-suave: #A3B1AE;
+
+  /* Tipografías */
+  --fuente-titulos: 'Space Grotesk', sans-serif;
+  --fuente-texto: 'Inter Tight', sans-serif;
+  --fuente-mono: 'DM Mono', monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--kb-noche);
+  color: var(--kb-texto-claro);
+  font-family: var(--fuente-texto);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fuente-titulos);
+  font-weight: 700;
+}
+
+code {
+  font-family: var(--fuente-mono);
+}
