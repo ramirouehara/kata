@@ -21,11 +21,25 @@ export function SesionProvider({ children }) {
   }, []);
 
   const salir = useCallback(async () => {
-    await pedirApi('/auth/logout', { method: 'POST' });
+    try {
+      await pedirApi('/auth/logout', { method: 'POST' });
+    } catch (error) {
+      // 401: la sesión ya había vencido, así que el usuario ya está afuera.
+      if (error.status !== 401) throw error;
+    }
     setUsuario(null);
   }, []);
 
-  const valor = useMemo(() => ({ usuario, entrar, salir }), [usuario, entrar, salir]);
+  // Después del cambio, el servidor deja de pedirlo: se refleja sin volver a consultar /me.
+  const cambiarContrasena = useCallback(async (contrasenaActual, contrasenaNueva) => {
+    await pedirApi('/auth/contrasena', { method: 'PATCH', body: { contrasenaActual, contrasenaNueva } });
+    setUsuario((actual) => ({ ...actual, debeCambiarContrasena: false }));
+  }, []);
+
+  const valor = useMemo(
+    () => ({ usuario, entrar, salir, cambiarContrasena }),
+    [usuario, entrar, salir, cambiarContrasena],
+  );
   return <SesionContext value={valor}>{children}</SesionContext>;
 }
 

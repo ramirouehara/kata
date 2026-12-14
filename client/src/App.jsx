@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
-import { RutaProtegida } from './components/RutaProtegida.jsx';
+import { RUTA_CAMBIAR_CONTRASENA, RutaProtegida } from './components/RutaProtegida.jsx';
 import { SesionProvider, useSesion } from './components/Sesion.jsx';
+import { CambiarContrasena } from './pages/CambiarContrasena.jsx';
 import { Login } from './pages/Login.jsx';
 import './App.css';
 
@@ -11,6 +12,14 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route
+            path={RUTA_CAMBIAR_CONTRASENA}
+            element={
+              <RutaProtegida>
+                <CambiarContrasena />
+              </RutaProtegida>
+            }
+          />
           <Route
             path="*"
             element={
