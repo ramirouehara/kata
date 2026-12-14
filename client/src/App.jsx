@@ -1,9 +1,11 @@
-import { useState } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router';
-import { RutaProtegida } from './components/RutaProtegida.jsx';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { Layout } from './components/Layout.jsx';
+import { RUTA_CAMBIAR_CONTRASENA, RutaProtegida } from './components/RutaProtegida.jsx';
 import { SesionProvider, useSesion } from './components/Sesion.jsx';
+import { CambiarContrasena } from './pages/CambiarContrasena.jsx';
 import { Login } from './pages/Login.jsx';
-import './App.css';
+import { SeccionVacia } from './pages/SeccionVacia.jsx';
+import { seccionesDelRol } from './secciones.js';
 
 export function App() {
   return (
@@ -12,10 +14,18 @@ export function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route
-            path="*"
+            path={RUTA_CAMBIAR_CONTRASENA}
             element={
               <RutaProtegida>
-                <Bienvenida />
+                <CambiarContrasena />
+              </RutaProtegida>
+            }
+          />
+          <Route
+            path="/*"
+            element={
+              <RutaProtegida>
+                <SeccionesDelUsuario />
               </RutaProtegida>
             }
           />
@@ -25,30 +35,19 @@ export function App() {
   );
 }
 
-// Pantalla provisoria hasta que esté el menú según el rol.
-function Bienvenida() {
-  const { usuario, salir } = useSesion();
-  const [error, setError] = useState('');
-
-  async function cerrarSesion() {
-    try {
-      await salir();
-    } catch (errorApi) {
-      setError(errorApi.message);
-    }
-  }
+// Solo existen las rutas de las secciones de su rol: cualquier otra lo lleva a su inicio.
+function SeccionesDelUsuario() {
+  const { usuario } = useSesion();
+  const secciones = seccionesDelRol(usuario.rol);
 
   return (
-    <main className="inicio">
-      <img className="inicio__isotipo" src="/isotipo.svg" alt="" />
-      <h1 className="inicio__titulo">Hola, {usuario.nombre}</h1>
-      <p className="inicio__bajada">
-        Entró como <code>{usuario.rol}</code>.
-      </p>
-      <button className="inicio__salir" type="button" onClick={cerrarSesion}>
-        Salir
-      </button>
-      {error && <p role="alert">{error}</p>}
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        {secciones.map((seccion) => (
+          <Route key={seccion.ruta} path={seccion.ruta} element={<SeccionVacia seccion={seccion} />} />
+        ))}
+        <Route path="*" element={<Navigate to={secciones[0].ruta} replace />} />
+      </Route>
+    </Routes>
   );
 }

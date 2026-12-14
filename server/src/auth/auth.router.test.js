@@ -245,6 +245,17 @@ describe('PATCH /api/auth/contrasena', () => {
     expect(guardarContrasenaDefinitiva).not.toHaveBeenCalled();
   });
 
+  it('rechaza una contraseña nueva igual a la actual', async () => {
+    const response = await request(app)
+      .patch('/api/auth/contrasena')
+      .set('Cookie', cookieDeSesion())
+      .send({ contrasenaActual: 'provisoria', contrasenaNueva: 'provisoria' });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: 'La contraseña nueva debe ser distinta de la actual' });
+    expect(guardarContrasenaDefinitiva).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['sin datos', {}],
     ['sin la contraseña nueva', { contrasenaActual: 'provisoria' }],

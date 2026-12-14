@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Navigate, useLocation } from 'react-router';
+import { PantallaAcceso } from '../components/PantallaAcceso.jsx';
 import { useSesion } from '../components/Sesion.jsx';
-import './Login.css';
 
 export function Login() {
   const { usuario, entrar } = useSesion();
@@ -29,46 +29,39 @@ export function Login() {
   }
 
   return (
-    <main className="login">
-      <div className="login__carta" aria-hidden="true" />
-      <section className="login__panel">
-        <img className="login__isotipo" src="/isotipo.svg" alt="" />
-        <h1 className="login__titulo">Entrar a Kata</h1>
-        <p className="login__bajada">Use el email y la contraseña que le dio el equipo.</p>
+    <PantallaAcceso titulo="Entrar a Kata" bajada="Use el email y la contraseña que le dio el equipo.">
+      <form className="acceso__form" onSubmit={enviar} noValidate>
+        <label className="acceso__campo">
+          <span>Email</span>
+          <input
+            type="email"
+            autoComplete="username"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </label>
+        <label className="acceso__campo">
+          <span>Contraseña</span>
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={contrasena}
+            onChange={(e) => setContrasena(e.target.value)}
+            required
+          />
+        </label>
 
-        <form className="login__form" onSubmit={enviar} noValidate>
-          <label className="login__campo">
-            <span>Email</span>
-            <input
-              type="email"
-              autoComplete="username"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </label>
-          <label className="login__campo">
-            <span>Contraseña</span>
-            <input
-              type="password"
-              autoComplete="current-password"
-              value={contrasena}
-              onChange={(e) => setContrasena(e.target.value)}
-              required
-            />
-          </label>
+        {error && (
+          <p className="acceso__error" role="alert">
+            {error}
+          </p>
+        )}
 
-          {error && (
-            <p className="login__error" role="alert">
-              {error}
-            </p>
-          )}
-
-          <button className="login__boton" type="submit" disabled={entrando}>
-            {entrando ? 'Entrando…' : 'Entrar'}
-          </button>
-        </form>
-      </section>
-    </main>
+        <button className="acceso__boton" type="submit" disabled={entrando}>
+          {entrando ? 'Entrando…' : 'Entrar'}
+        </button>
+      </form>
+    </PantallaAcceso>
   );
 }
