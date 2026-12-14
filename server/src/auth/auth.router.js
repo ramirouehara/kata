@@ -5,10 +5,12 @@ import {
   guardarContrasenaDefinitiva,
 } from './auth.service.js';
 import { hashearContrasena, verificarContrasena } from './contrasena.js';
+import { crearHashFicticio } from './hashFicticio.js';
 import { NOMBRE_COOKIE_SESION, requiereSesion } from './auth.middleware.js';
 import { crearSesion, DURACION_SESION_MS } from './sesion.js';
 
 const LARGO_MINIMO_CONTRASENA = 8;
+const hashFicticio = crearHashFicticio(hashearContrasena);
 
 // httpOnly: el JavaScript de la página no puede leerla.
 // sameSite lax: el navegador no la manda en pedidos que otro sitio dispara por POST.
@@ -76,11 +78,4 @@ authRouter.patch('/contrasena', requiereSesion, async (req, res) => {
 
 function esTextoConContenido(valor) {
   return typeof valor === 'string' && valor.length > 0;
-}
-
-// Se calcula una sola vez, la primera vez que alguien prueba un email que no existe.
-let hashFicticioPendiente;
-function hashFicticio() {
-  hashFicticioPendiente ??= hashearContrasena('contrasena-de-un-usuario-que-no-existe');
-  return hashFicticioPendiente;
 }
