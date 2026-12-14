@@ -4,9 +4,15 @@
 // y se guarda con upsert (si existe, se actualiza; si no, se crea).
 //
 // Las versiones apuntan a claves de ejemplo en R2: los archivos de video no se suben.
+//
+// Es solo para bases de desarrollo y de preview. Crea un administrador con la contraseña
+// compartida SEED_CONTRASENA, así que nunca debe correr contra datos reales. Antes de escribir
+// se niega si VERCEL_ENV es production o si la base tiene usuarios que el seed no creó.
+// Esa revisión no protege una base de producción todavía vacía: revisá el DATABASE_URL antes.
 
 import { hashearContrasena } from '../src/auth/contrasena.js';
 import { prisma } from '../src/db/prisma.js';
+import { usuariosAjenosAlSeed } from './seed.rules.js';
 
 // Ids fijos, con formato UUID como los que genera la base.
 const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -60,6 +66,16 @@ async function sembrar() {
   const contrasena = process.env.SEED_CONTRASENA;
   if (!contrasena) {
     throw new Error('Falta SEED_CONTRASENA en el .env: es la contraseña de los usuarios de demostración.');
+  }
+
+  // Si la base tiene usuarios que el seed no creó, tiene datos reales: no se toca.
+  const idsDelSeed = [IDS.admin, IDS.editora, IDS.filmmaker, IDS.usuarioFounder, IDS.usuarioAsistente, IDS.usuarioProductora];
+  const idsEnBase = (await prisma.usuario.findMany({ select: { id: true } })).map((usuario) => usuario.id);
+  const ajenos = usuariosAjenosAlSeed(idsEnBase, idsDelSeed);
+  if (ajenos.length > 0) {
+    throw new Error(
+      `El seed no se corre en esta base: tiene ${ajenos.length} usuario(s) que no son de demostración. Revisá el DATABASE_URL.`,
+    );
   }
 
   // Clientes
