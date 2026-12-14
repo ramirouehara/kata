@@ -45,6 +45,17 @@ const IDS = {
   largoV1: id(76),
 };
 
+// Usuarios: un administrador, dos de equipo y los usuarios de cada cliente.
+// Es la única lista de usuarios del seed: de acá salen también los ids que revisa la protección.
+const USUARIOS = [
+  [IDS.admin, 'Administración Kata', 'admin@kata.test', 'ADMINISTRADOR', null],
+  [IDS.editora, 'Editora Demo', 'editora@kata.test', 'EQUIPO', null],
+  [IDS.filmmaker, 'Filmmaker Demo', 'filmmaker@kata.test', 'EQUIPO', null],
+  [IDS.usuarioFounder, 'Founder Demo', 'founder@kata.test', 'CLIENTE', IDS.clienteFounder],
+  [IDS.usuarioAsistente, 'Asistente del Founder', 'asistente@kata.test', 'CLIENTE', IDS.clienteFounder],
+  [IDS.usuarioProductora, 'Contacto Productora', 'productora@kata.test', 'CLIENTE', IDS.clienteProductora],
+];
+
 // Fechas fijas en UTC, para que el seed dé siempre el mismo resultado.
 const fecha = (dia, hora = 13) => new Date(Date.UTC(2026, 11, dia, hora, 0, 0));
 
@@ -69,7 +80,7 @@ async function sembrar() {
   }
 
   // Si la base tiene usuarios que el seed no creó, tiene datos reales: no se toca.
-  const idsDelSeed = [IDS.admin, IDS.editora, IDS.filmmaker, IDS.usuarioFounder, IDS.usuarioAsistente, IDS.usuarioProductora];
+  const idsDelSeed = USUARIOS.map(([idUsuario]) => idUsuario);
   const idsEnBase = (await prisma.usuario.findMany({ select: { id: true } })).map((usuario) => usuario.id);
   const ajenos = usuariosAjenosAlSeed(idsEnBase, idsDelSeed);
   if (ajenos.length > 0) {
@@ -90,16 +101,8 @@ async function sembrar() {
     fechaAlta: fecha(1),
   });
 
-  // Usuarios: un administrador, dos de equipo y los usuarios de cada cliente.
-  const usuarios = [
-    [IDS.admin, 'Administración Kata', 'admin@kata.test', 'ADMINISTRADOR', null],
-    [IDS.editora, 'Editora Demo', 'editora@kata.test', 'EQUIPO', null],
-    [IDS.filmmaker, 'Filmmaker Demo', 'filmmaker@kata.test', 'EQUIPO', null],
-    [IDS.usuarioFounder, 'Founder Demo', 'founder@kata.test', 'CLIENTE', IDS.clienteFounder],
-    [IDS.usuarioAsistente, 'Asistente del Founder', 'asistente@kata.test', 'CLIENTE', IDS.clienteFounder],
-    [IDS.usuarioProductora, 'Contacto Productora', 'productora@kata.test', 'CLIENTE', IDS.clienteProductora],
-  ];
-  for (const [idUsuario, nombre, email, rol, clienteId] of usuarios) {
+  // Usuarios
+  for (const [idUsuario, nombre, email, rol, clienteId] of USUARIOS) {
     // Un hash por usuario: cada uno con su propia sal, aunque la contraseña sea la misma.
     const contrasenaHash = await hashearContrasena(contrasena);
     await guardar('usuario', idUsuario, { nombre, email, contrasenaHash, rol, clienteId });
