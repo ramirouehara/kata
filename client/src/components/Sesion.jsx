@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { pedirApi } from '../api.js';
+import { avisarAlPerderLaSesion, pedirApi } from '../api.js';
 
 const SesionContext = createContext(null);
 
@@ -7,6 +7,12 @@ const SesionContext = createContext(null);
 // usuario es undefined mientras se consulta, null si no hay sesión, o los datos del usuario.
 export function SesionProvider({ children }) {
   const [usuario, setUsuario] = useState(undefined);
+
+  // Si cualquier pedido a la API responde 401, la sesión se perdió: se vuelve al login.
+  useEffect(() => {
+    avisarAlPerderLaSesion(() => setUsuario(null));
+    return () => avisarAlPerderLaSesion(() => {});
+  }, []);
 
   // Al abrir la app, pregunta al servidor si la cookie de sesión sigue siendo válida.
   useEffect(() => {
